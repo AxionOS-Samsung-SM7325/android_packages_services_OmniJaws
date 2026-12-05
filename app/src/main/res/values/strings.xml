@@ -85,4 +85,54 @@
     <string name="trans_solid">Solid</string>
     <string name="location_browse_activity_title">Select location</string>
     <string name="location_query_hint">Search for a location</string>
+
+    <!-- Weather Dashboard UI -->
+    <string name="weather_unavailable">Weather data unavailable</string>
+    <string name="weather_unavailable_hint">Check location settings or try refreshing</string>
+    <string name="weather_refresh">Refresh</string>
+    <string name="weather_location">Location</string>
+    <string name="weather_menu">Menu</string>
+    <string name="weather_feels_like_inline">Feels like %1$d°</string>
+    <string name="weather_hourly_forecast">24-hour forecast</string>
+    <string name="weather_daily_forecast_title">%1$d-day forecast</string>
+    <string name="weather_daily_show_more">%1$d-day forecast</string>
+    <string name="weather_daily_show_less">Show less</string>
+    <string name="weather_today">Today</string>
+    <string name="weather_tomorrow">Tomorrow</string>
+    <string name="weather_now">Now</string>
+    <string name="weather_uv_title">UV</string>
+    <string name="weather_uv_low">Low</string>
+    <string name="weather_uv_moderate">Moderate</string>
+    <string name="weather_uv_high">High</string>
+    <string name="weather_uv_very_high">Very High</string>
+    <string name="weather_uv_extreme">Extreme</string>
+    <string name="weather_humidity_title">Humidity</string>
+    <string name="weather_feels_like_title">Feels like</string>
+    <string name="weather_feels_like_desc">Apparent temperature</string>
+    <string name="weather_wind_title">Wind</string>
+    <string name="weather_pressure_title">Pressure</string>
+    <string name="weather_sunrise_title">Sunrise</string>
+    <string name="weather_sunset_title">Sunset</string>
+    <string name="weather_visibility_title">Visibility</string>
+    <string name="weather_visibility_clear">Clear view</string>
+    <string name="weather_visibility_good">Good</string>
+    <string name="weather_visibility_reduced">Reduced</string>
+    <string name="weather_dew_point_title">Dew point</string>
+    <string name="weather_dew_point_desc">Condensation temp</string>
+    <string name="weather_provider_credit">Data provided by %1$s</string>
+
+    <!-- Weather Settings UI -->
+    <string name="weather_settings_title">Weather settings</string>
+    <string name="weather_enable_service">Enable weather service</string>
+    <string name="weather_settings_general">General</string>
+    <string name="weather_settings_location_section">Location</string>
+    <string name="weather_settings_appearance">Appearance</string>
+    <string name="weather_settings_api">API</string>
+    <string name="weather_custom_location_summary">Use a manually selected location</string>
+    <string name="weather_grant_location_title">Grant location permission</string>
+    <string name="weather_grant_location_summary">Required for automatic location</string>
+    <string name="weather_not_set">Not set</string>
+    <string name="weather_never">Never</string>
+    <string name="weather_save">Save</string>
+    <string name="weather_cancel">Cancel</string>
 </resources>

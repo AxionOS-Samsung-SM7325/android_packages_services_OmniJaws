@@ -91,6 +91,15 @@ public class METNorwayProvider extends AbstractWeatherProvider {
                 w.setDewPoint(convertTemperature(weather.getDouble("dew_point_temperature"), metric));
             }
 
+            double tempC = weather.getDouble("air_temperature");
+            double rh = weather.getDouble("relative_humidity");
+            double windMs = weather.getDouble("wind_speed");
+            double e = (rh / 100.0) * 6.105 * Math.exp((17.27 * tempC) / (237.7 + tempC));
+            double apparentC = tempC + 0.33 * e - 0.70 * windMs - 4.00;
+            w.setFeelsLike(convertTemperature(apparentC, metric));
+
+            applySunTimes(w, coordinates);
+
             w.setHourlyForecasts(parseHourlyForecasts(timeseries, metric));
 
             log(TAG, "Weather updated: " + w);
@@ -100,6 +109,51 @@ public class METNorwayProvider extends AbstractWeatherProvider {
         }
 
         return null;
+    }
+
+    private void applySunTimes(WeatherInfo w, String coordinates) {
+        try {
+            double lat = 0.0;
+            double lon = 0.0;
+            for (String part : coordinates.split("&")) {
+                if (part.startsWith("lat=")) {
+                    lat = Double.parseDouble(part.substring(4));
+                } else if (part.startsWith("lon=")) {
+                    lon = Double.parseDouble(part.substring(4));
+                }
+            }
+            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            int dayOfYear = cal.get(Calendar.DAY_OF_YEAR);
+            double gamma = 2.0 * Math.PI / 365.0 * (dayOfYear - 1);
+            double eqtime = 229.18 * (0.000075
+                    + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+                    - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+            double decl = 0.006918
+                    - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+                    - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+                    - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+            double latRad = Math.toRadians(lat);
+            double cosHa = (Math.cos(Math.toRadians(90.833))
+                    / (Math.cos(latRad) * Math.cos(decl))) - Math.tan(latRad) * Math.tan(decl);
+            if (cosHa >= -1.0 && cosHa <= 1.0) {
+                double haDeg = Math.toDegrees(Math.acos(cosHa));
+                double sunriseMinUtc = 720.0 - 4.0 * (lon + haDeg) - eqtime;
+                double sunsetMinUtc = 720.0 - 4.0 * (lon - haDeg) - eqtime;
+
+                Calendar localMidnight = Calendar.getInstance();
+                localMidnight.set(Calendar.HOUR_OF_DAY, 0);
+                localMidnight.set(Calendar.MINUTE, 0);
+                localMidnight.set(Calendar.SECOND, 0);
+                localMidnight.set(Calendar.MILLISECOND, 0);
+                long utcMidnightMs = localMidnight.getTimeInMillis()
+                        + TimeZone.getDefault().getOffset(localMidnight.getTimeInMillis());
+
+                w.setSunrise(utcMidnightMs + (long) (sunriseMinUtc * 60_000L));
+                w.setSunset(utcMidnightMs + (long) (sunsetMinUtc * 60_000L));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to compute sun times", e);
+        }
     }
 
     private ArrayList<DayForecast> parseForecasts(JSONArray timeseries, boolean metric) throws JSONException {

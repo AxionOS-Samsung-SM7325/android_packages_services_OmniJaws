@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright (C) 2016 The OmniROM Project
+  Copyright (C) 2016-2026 The OmniROM Project
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -9,10 +9,124 @@
 
   This program is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	See the
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
 
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"></resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="provider_title">Nguồn thời tiết</string>
+    <string name="units_title">Đơn vị</string>
+    <string name="weather_progress_title">Đang xác minh vị trí</string>
+    <string name="weather_select_location">Chọn vị trí</string>
+    <string name="custom_location_title">Vị trí tùy chỉnh</string>
+    <string name="weather_custom_location_dialog_title">Nhập vị trí</string>
+    <string name="weather_custom_location_title">Vị trí</string>
+    <string name="weather_custom_location_missing">Đặt vị trí tùy chỉnh</string>
+    <string name="weather_retrieve_location_dialog_title">Không thể lấy vị trí!</string>
+    <string name="weather_retrieve_location_dialog_message">Định vị mạng đang tắt.\n\nHãy đặt vị trí tùy chỉnh hoặc bật định vị mạng</string>
+    <string name="weather_retrieve_location_dialog_enable_button">Bật</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="auto_update_title">Tự động cập nhật</string>
+    <string name="unit_metric">Hệ mét (\u00b0C)</string>
+    <string name="unit_imperial">Hệ Anh (\u00b0F)</string>
+    <string name="update">Cập nhật</string>
+    <string name="enable_title">Bật</string>
+    <string name="update_interval_title">Chu kỳ cập nhật</string>
+    <string name="interval_1_hour">1 giờ</string>
+    <string name="interval_2_hour">2 giờ</string>
+    <string name="interval_4_hour">4 giờ</string>
+    <string name="interval_6_hour">6 giờ</string>
+    <string name="interval_12_hour">12 giờ</string>
+    <string name="weather_tile_title">Thời tiết</string>
+    <string name="weather_icon_pack_title">Gói biểu tượng thời tiết</string>
+    <string name="weather_icon_pack_playstore">Tìm gói biểu tượng</string>
+    <string name="service_disabled">Đã tắt</string>
+    <string name="service_error">Lỗi</string>
+    <string name="last_update_time">Cập nhật lần cuối</string>
+    <string name="omnijaws_service_waiting">Đang chờ\u2026</string>
+    <string name="omnijaws_service_unkown">Không có dữ liệu thời tiết</string>
+    <string name="omnijaws_service_error">Lỗi tải dữ liệu thời tiết</string>
+    <string name="omnijaws_service_init">Đang chờ\u2026</string>
+    <string name="omnijaws_service_progress">Đang cập nhật\u2026</string>
+    <string name="omnijaws_service_disabled">Dịch vụ đã tắt</string>
+    <string name="weather_widget">Thời tiết</string>
+    <string name="omnijaws_current_text">Bây giờ</string>
+    <string name="show_background_title">Đổ bóng nền</string>
+    <string name="weather_config_title">Cài đặt dịch vụ</string>
+    <string name="with_forecast_title">Kèm dự báo 4 ngày và chi tiết</string>
+    <string name="owm_key">Khóa OWM tùy chỉnh</string>
+    <string name="omnijaws_city_unkown">Không rõ</string>
+    <string name="activity_title">Thời tiết</string>
+    <string name="omnijaws_service_error_long">Lỗi tải dữ liệu thời tiết</string>
+    <string name="omnijaws_detail_header">Thời tiết</string>
+    <string name="omnijaws_label_default">Thời tiết</string>
+    <string name="omnijaws_service_last_update">Cập nhật lần cuối:</string>
+    <string name="omnijaws_service_error_location">Không có vị trí</string>
+    <string name="omnijaws_service_error_network">Không có kết nối mạng</string>
+    <string name="weather_widget_desc">Thời tiết hiện tại và dự báo 4 ngày</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_follow_widget">Theo widget</string>
+    <string name="theme_follow_app">Theo ứng dụng</string>
+    <string name="color_theme_title">Giao diện</string>
+    <string name="icon_theme_title">Chủ đề biểu tượng</string>
+    <string name="bg_transparency_title">Độ trong suốt</string>
+    <string name="trans_semi">Bán trong suốt</string>
+    <string name="trans_full">Trong suốt hoàn toàn</string>
+    <string name="trans_solid">Đặc</string>
+    <string name="location_browse_activity_title">Chọn vị trí</string>
+    <string name="location_query_hint">Tìm kiếm vị trí</string>
+
+    <!-- Weather Dashboard UI -->
+    <string name="weather_unavailable">Không có dữ liệu thời tiết</string>
+    <string name="weather_unavailable_hint">Kiểm tra cài đặt vị trí hoặc thử làm mới</string>
+    <string name="weather_refresh">Làm mới</string>
+    <string name="weather_location">Vị trí</string>
+    <string name="weather_menu">Menu</string>
+    <string name="weather_feels_like_inline">Cảm giác như %1$d°</string>
+    <string name="weather_hourly_forecast">Dự báo 24 giờ</string>
+    <string name="weather_daily_forecast_title">Dự báo %1$d ngày</string>
+    <string name="weather_daily_show_more">Dự báo %1$d ngày</string>
+    <string name="weather_daily_show_less">Thu gọn</string>
+    <string name="weather_today">Hôm nay</string>
+    <string name="weather_tomorrow">Ngày mai</string>
+    <string name="weather_now">Bây giờ</string>
+    <string name="weather_uv_title">UV</string>
+    <string name="weather_uv_low">Yếu</string>
+    <string name="weather_uv_moderate">Trung bình</string>
+    <string name="weather_uv_high">Cao</string>
+    <string name="weather_uv_very_high">Rất cao</string>
+    <string name="weather_uv_extreme">Cực đại</string>
+    <string name="weather_humidity_title">Độ ẩm</string>
+    <string name="weather_feels_like_title">Cảm giác như</string>
+    <string name="weather_feels_like_desc">Nhiệt độ cảm nhận</string>
+    <string name="weather_wind_title">Gió</string>
+    <string name="weather_pressure_title">Áp suất</string>
+    <string name="weather_sunrise_title">Bình minh</string>
+    <string name="weather_sunset_title">Hoàng hôn</string>
+    <string name="weather_visibility_title">Tầm nhìn</string>
+    <string name="weather_visibility_clear">Thông thoáng</string>
+    <string name="weather_visibility_good">Tốt</string>
+    <string name="weather_visibility_reduced">Hạn chế</string>
+    <string name="weather_dew_point_title">Điểm sương</string>
+    <string name="weather_dew_point_desc">Nhiệt độ ngưng tụ</string>
+    <string name="weather_provider_credit">Dữ liệu được cung cấp bởi %1$s</string>
+
+    <!-- Weather Settings UI -->
+    <string name="weather_settings_title">Cài đặt thời tiết</string>
+    <string name="weather_enable_service">Bật dịch vụ thời tiết</string>
+    <string name="weather_settings_general">Chung</string>
+    <string name="weather_settings_location_section">Vị trí</string>
+    <string name="weather_settings_appearance">Giao diện</string>
+    <string name="weather_settings_api">API</string>
+    <string name="weather_custom_location_summary">Sử dụng vị trí đã chọn thủ công</string>
+    <string name="weather_grant_location_title">Cấp quyền vị trí</string>
+    <string name="weather_grant_location_summary">Cần thiết cho vị trí tự động</string>
+    <string name="weather_not_set">Chưa đặt</string>
+    <string name="weather_never">Chưa bao giờ</string>
+    <string name="weather_save">Lưu</string>
+    <string name="weather_cancel">Hủy</string>
+</resources>

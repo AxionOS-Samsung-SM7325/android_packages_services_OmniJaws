@@ -38,13 +38,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
 import com.android.axion.compose.scaffold.AxionScaffold
-
+import org.omnirom.omnijaws.R
 import org.omnirom.omnijaws.icon.IconProvider
 
 @Composable
@@ -62,8 +63,25 @@ fun WeatherSettingsScreen(
     onOwmKeyChanged: (String) -> Unit,
     onRequestLocationPermission: () -> Unit
 ) {
+    val unitsOptions = listOf(
+        "0" to stringResource(R.string.unit_metric),
+        "1" to stringResource(R.string.unit_imperial)
+    )
+    val intervalOptions = listOf(
+        "1" to stringResource(R.string.interval_1_hour),
+        "2" to stringResource(R.string.interval_2_hour),
+        "4" to stringResource(R.string.interval_4_hour),
+        "6" to stringResource(R.string.interval_6_hour),
+        "12" to stringResource(R.string.interval_12_hour)
+    )
+    val iconThemeOptions = listOf(
+        IconProvider.ICON_THEME_SYSTEM.toString() to stringResource(R.string.theme_system),
+        IconProvider.ICON_THEME_LIGHT.toString() to stringResource(R.string.theme_light),
+        IconProvider.ICON_THEME_DARK.toString() to stringResource(R.string.theme_dark)
+    )
+
     AxionScaffold(
-        title = "Weather settings",
+        title = stringResource(R.string.weather_settings_title),
         onBackClick = onBack
     ) { padding ->
         Column(
@@ -77,7 +95,7 @@ fun WeatherSettingsScreen(
             PreferenceGroup {
                 item {
                     SwitchPreference(
-                        title = "Enable weather service",
+                        title = stringResource(R.string.weather_enable_service),
                         checked = state.enabled,
                         onCheckedChange = onEnableChanged,
                         icon = Icons.Outlined.Cloud
@@ -86,10 +104,10 @@ fun WeatherSettingsScreen(
             }
 
             if (state.enabled) {
-                PreferenceGroup(title = "General") {
+                PreferenceGroup(title = stringResource(R.string.weather_settings_general)) {
                     item {
                         ListPreference(
-                            title = "Weather provider",
+                            title = stringResource(R.string.provider_title),
                             summary = state.providerLabel,
                             options = listOf("0" to "OpenWeatherMap", "1" to "MET Norway"),
                             value = state.provider,
@@ -98,43 +116,37 @@ fun WeatherSettingsScreen(
                     }
                     item {
                         ListPreference(
-                            title = "Temperature unit",
-                            summary = state.unitsLabel,
-                            options = listOf("0" to "Metric (\u00b0C)", "1" to "Imperial (\u00b0F)"),
+                            title = stringResource(R.string.units_title),
+                            summary = unitsOptions.firstOrNull { it.first == state.units }?.second ?: state.units,
+                            options = unitsOptions,
                             value = state.units,
                             onValueChange = onUnitsChanged
                         )
                     }
                     item {
                         ListPreference(
-                            title = "Update interval",
-                            summary = state.intervalLabel,
-                            options = listOf(
-                                "1" to "1 hour",
-                                "2" to "2 hours",
-                                "4" to "4 hours",
-                                "6" to "6 hours",
-                                "12" to "12 hours"
-                            ),
+                            title = stringResource(R.string.update_interval_title),
+                            summary = intervalOptions.firstOrNull { it.first == state.updateInterval }?.second ?: state.updateInterval,
+                            options = intervalOptions,
                             value = state.updateInterval,
                             onValueChange = onIntervalChanged
                         )
                     }
                     item {
                         ClickablePreference(
-                            title = "Last update",
-                            summary = state.lastUpdateTime.ifEmpty { "Never" },
+                            title = stringResource(R.string.last_update_time),
+                            summary = state.lastUpdateTime.ifEmpty { stringResource(R.string.weather_never) },
                             icon = Icons.Outlined.Update,
                             onClick = {}
                         )
                     }
                 }
 
-                PreferenceGroup(title = "Location") {
+                PreferenceGroup(title = stringResource(R.string.weather_settings_location_section)) {
                     item {
                         SwitchPreference(
-                            title = "Custom location",
-                            summary = "Use a manually selected location",
+                            title = stringResource(R.string.custom_location_title),
+                            summary = stringResource(R.string.weather_custom_location_summary),
                             checked = state.customLocation,
                             onCheckedChange = onCustomLocationChanged,
                             icon = Icons.Outlined.MyLocation
@@ -143,8 +155,8 @@ fun WeatherSettingsScreen(
                     if (state.customLocation) {
                         item {
                             ClickablePreference(
-                                title = "Location",
-                                summary = state.locationName.ifEmpty { "Not set" },
+                                title = stringResource(R.string.weather_custom_location_title),
+                                summary = state.locationName.ifEmpty { stringResource(R.string.weather_not_set) },
                                 icon = Icons.Outlined.LocationOn,
                                 onClick = onLocationPickerClick
                             )
@@ -153,8 +165,8 @@ fun WeatherSettingsScreen(
                     if (!state.customLocation && !state.hasLocationPermission) {
                         item {
                             ClickablePreference(
-                                title = "Grant location permission",
-                                summary = "Required for automatic location",
+                                title = stringResource(R.string.weather_grant_location_title),
+                                summary = stringResource(R.string.weather_grant_location_summary),
                                 icon = Icons.Outlined.Security,
                                 onClick = onRequestLocationPermission
                             )
@@ -163,10 +175,10 @@ fun WeatherSettingsScreen(
                 }
 
                 if (state.iconPacks.isNotEmpty()) {
-                    PreferenceGroup(title = "Appearance") {
+                    PreferenceGroup(title = stringResource(R.string.weather_settings_appearance)) {
                         item {
                             ListPreference(
-                                title = "Icon pack",
+                                title = stringResource(R.string.weather_icon_pack_title),
                                 summary = state.iconPacks.firstOrNull { it.value == state.iconPack }?.label,
                                 options = state.iconPacks.map { it.value to it.label },
                                 value = state.iconPack,
@@ -176,13 +188,9 @@ fun WeatherSettingsScreen(
                         if (state.iconPackSupportsTheming) {
                             item {
                                 ListPreference(
-                                    title = "Icon theme",
-                                    summary = state.iconThemeLabel,
-                                    options = listOf(
-                                        IconProvider.ICON_THEME_SYSTEM.toString() to "Follow system",
-                                        IconProvider.ICON_THEME_LIGHT.toString() to "Light",
-                                        IconProvider.ICON_THEME_DARK.toString() to "Dark"
-                                    ),
+                                    title = stringResource(R.string.icon_theme_title),
+                                    summary = iconThemeOptions.firstOrNull { it.first == state.iconTheme }?.second ?: state.iconTheme,
+                                    options = iconThemeOptions,
                                     value = state.iconTheme,
                                     onValueChange = onIconThemeChanged
                                 )
@@ -192,10 +200,10 @@ fun WeatherSettingsScreen(
                 }
 
                 if (state.provider == "0") {
-                    PreferenceGroup(title = "API") {
+                    PreferenceGroup(title = stringResource(R.string.weather_settings_api)) {
                         item {
                             EditTextPreference(
-                                title = "OpenWeatherMap API key",
+                                title = stringResource(R.string.owm_key),
                                 value = state.owmKey,
                                 onValueChange = onOwmKeyChanged
                             )
@@ -218,7 +226,7 @@ private fun EditTextPreference(
 
     ClickablePreference(
         title = title,
-        summary = value.ifEmpty { "Not set" },
+        summary = value.ifEmpty { stringResource(R.string.weather_not_set) },
         icon = Icons.Outlined.Key,
         onClick = { showDialog = true }
     )
@@ -240,12 +248,12 @@ private fun EditTextPreference(
                     onValueChange(textValue)
                     showDialog = false
                 }) {
-                    Text("Save")
+                    Text(stringResource(R.string.weather_save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.weather_cancel))
                 }
             }
         )

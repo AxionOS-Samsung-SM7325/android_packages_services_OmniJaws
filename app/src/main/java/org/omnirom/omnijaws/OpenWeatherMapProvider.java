@@ -18,6 +18,7 @@ package org.omnirom.omnijaws;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,16 +41,17 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
     private static final int FORECAST_DAYS = 5;
     private static final String URL_WEATHER =
             "https://api.openweathermap.org/data/3.0/onecall?%s&mode=json&units=%s&lang=%s&cnt=" + FORECAST_DAYS + "&appid=%s";
+    private static final String URL_WEATHER_25 =
+            "https://api.openweathermap.org/data/2.5/weather?%s&mode=json&units=%s&lang=%s&appid=%s";
+    private static final String URL_FORECAST_25 =
+            "https://api.openweathermap.org/data/2.5/forecast?%s&mode=json&units=%s&lang=%s&appid=%s";
 
     private List<String> mKeys = new ArrayList<String>();
     private boolean mHasAPIKey;
     private int mRequestNumber;
-    private static final String DEVICE = "ro.crdroid.device";
 
     public OpenWeatherMapProvider(Context context) {
         super(context);
-        String device = SystemProperties.get(DEVICE);
-        if (device == null || device.isEmpty()) return;
         loadKeys();
         mHasAPIKey = getAPIKey() != null;
     }
@@ -71,13 +73,22 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
         mRequestNumber++;
         String units = metric ? "metric" : "imperial";
         String locale = getLanguageCode();
-        String conditionUrl = String.format(Locale.US, URL_WEATHER, selection, units, locale, getAPIKey());
-        String conditionResponse = retrieve(conditionUrl);
-        if (conditionResponse == null) {
-            return null;
+        String apiKey = getAPIKey();
+        if (!TextUtils.isEmpty(Config.getOwmKey(mContext))) {
+            String conditionUrl = String.format(Locale.US, URL_WEATHER, selection, units, locale, apiKey);
+            String conditionResponse = retrieve(conditionUrl);
+            if (conditionResponse != null) {
+                log(TAG, "Condition URL = " + conditionUrl + " returning a response of " + conditionResponse);
+                WeatherInfo info = parseOneCall30(selection, conditionResponse, metric, locale);
+                if (info != null) {
+                    return info;
+                }
+            }
         }
-        log(TAG, "Condition URL = " + conditionUrl + " returning a response of " + conditionResponse);
+        return handleWeatherRequest25(selection, units, locale, apiKey, metric);
+    }
 
+    private WeatherInfo parseOneCall30(String selection, String conditionResponse, boolean metric, String locale) {
         try {
             JSONObject conditions = new JSONObject(conditionResponse);
             JSONObject conditionData = conditions.getJSONObject("current");
@@ -142,8 +153,175 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
             Log.w(TAG, "Received malformed weather data (selection = " + selection
                     + ", lang = " + locale + ")", e);
         }
-
         return null;
+    }
+
+    private WeatherInfo handleWeatherRequest25(
+            String selection, String units, String locale, String apiKey, boolean metric) {
+        String conditionUrl = String.format(Locale.US, URL_WEATHER_25, selection, units, locale, apiKey);
+        String conditionResponse = retrieve(conditionUrl);
+        if (conditionResponse == null) {
+            return null;
+        }
+        String forecastUrl = String.format(Locale.US, URL_FORECAST_25, selection, units, locale, apiKey);
+        String forecastResponse = retrieve(forecastUrl);
+        if (forecastResponse == null) {
+            return null;
+        }
+
+        try {
+            JSONObject current = new JSONObject(conditionResponse);
+            JSONObject main = current.getJSONObject("main");
+            JSONObject weather = current.getJSONArray("weather").getJSONObject(0);
+            JSONObject wind = current.optJSONObject("wind");
+            JSONObject sys = current.optJSONObject("sys");
+
+            float windSpeed = wind != null ? (float) wind.optDouble("speed", 0.0) : 0f;
+            if (metric) {
+                windSpeed *= 3.6f;
+            }
+            int windDeg = wind != null ? wind.optInt("deg", 0) : 0;
+
+            String city = current.optString("name", "");
+            if (TextUtils.isEmpty(city)) {
+                city = getWeatherDataLocality(selection);
+            }
+
+            JSONObject forecastJson = new JSONObject(forecastResponse);
+            JSONArray list = forecastJson.getJSONArray("list");
+            ArrayList<DayForecast> forecasts = parseForecasts25(list, metric);
+            ArrayList<WeatherInfo.HourlyForecast> hourly = parseHourlyForecasts25(list, metric);
+
+            String condText = weather.optString("description", weather.getString("main"));
+            if (!condText.isEmpty()) {
+                condText = condText.substring(0, 1).toUpperCase(Locale.getDefault()) + condText.substring(1);
+            }
+
+            WeatherInfo w = new WeatherInfo(mContext, selection, city,
+                    condText,
+                    mapConditionIconToCode(weather.getString("icon"), weather.getInt("id")),
+                    sanitizeTemperature(main.getDouble("temp"), metric),
+                    (float) main.getDouble("humidity"),
+                    windSpeed,
+                    windDeg,
+                    metric,
+                    forecasts,
+                    System.currentTimeMillis());
+
+            if (main.has("feels_like")) {
+                w.setFeelsLike(sanitizeTemperature(main.getDouble("feels_like"), metric));
+            }
+            if (main.has("pressure")) {
+                w.setPressure((float) main.getDouble("pressure"));
+            }
+            if (current.has("visibility")) {
+                float vis = (float) current.getDouble("visibility");
+                w.setVisibility(metric ? vis / 1000f : vis / 1609.34f);
+            }
+            if (sys != null) {
+                if (sys.has("sunrise")) {
+                    w.setSunrise(sys.getLong("sunrise") * 1000L);
+                }
+                if (sys.has("sunset")) {
+                    w.setSunset(sys.getLong("sunset") * 1000L);
+                }
+            }
+            if (list.length() > 0) {
+                JSONObject firstMain = list.getJSONObject(0).optJSONObject("main");
+                if (firstMain != null && firstMain.has("dew_point")) {
+                    w.setDewPoint(sanitizeTemperature(firstMain.getDouble("dew_point"), metric));
+                }
+            }
+            w.setHourlyForecasts(hourly);
+
+            log(TAG, "Weather 2.5 updated: " + w);
+            return w;
+        } catch (JSONException e) {
+            Log.w(TAG, "Received malformed 2.5 weather data (selection = " + selection
+                    + ", lang = " + locale + ")", e);
+        }
+        return null;
+    }
+
+    private ArrayList<DayForecast> parseForecasts25(JSONArray list, boolean metric) throws JSONException {
+        Map<String, double[]> dayMinMax = new LinkedHashMap<>();
+        Map<String, String> dayIcon = new HashMap<>();
+        Map<String, Integer> dayCondId = new HashMap<>();
+        Map<String, String> dayCondText = new HashMap<>();
+
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject entry = list.getJSONObject(i);
+            String dtTxt = entry.optString("dt_txt", "");
+            if (dtTxt.length() < 10) continue;
+            String dateKey = dtTxt.substring(0, 10);
+            JSONObject main = entry.getJSONObject("main");
+            double tMin = sanitizeTemperature(main.getDouble("temp_min"), metric);
+            double tMax = sanitizeTemperature(main.getDouble("temp_max"), metric);
+            JSONObject wObj = entry.getJSONArray("weather").getJSONObject(0);
+
+            double[] mm = dayMinMax.get(dateKey);
+            if (mm == null) {
+                dayMinMax.put(dateKey, new double[]{tMin, tMax});
+                dayIcon.put(dateKey, wObj.getString("icon"));
+                dayCondId.put(dateKey, wObj.getInt("id"));
+                dayCondText.put(dateKey, wObj.optString("description", wObj.getString("main")));
+            } else {
+                mm[0] = Math.min(mm[0], tMin);
+                mm[1] = Math.max(mm[1], tMax);
+                if (dtTxt.contains("12:00:00")) {
+                    dayIcon.put(dateKey, wObj.getString("icon"));
+                    dayCondId.put(dateKey, wObj.getInt("id"));
+                    dayCondText.put(dateKey, wObj.optString("description", wObj.getString("main")));
+                }
+            }
+        }
+
+        ArrayList<DayForecast> result = new ArrayList<>();
+        int idx = 0;
+        for (String dateKey : dayMinMax.keySet()) {
+            if (idx >= FORECAST_DAYS) break;
+            double[] mm = dayMinMax.get(dateKey);
+            int code = mapConditionIconToCode(dayIcon.get(dateKey), dayCondId.get(dateKey));
+            result.add(new DayForecast(
+                    (float) mm[0],
+                    (float) mm[1],
+                    dayCondText.get(dateKey),
+                    code,
+                    getDay(idx),
+                    metric));
+            idx++;
+        }
+        while (result.size() < FORECAST_DAYS) {
+            result.add(new DayForecast(0, 0, "", -1, "NaN", metric));
+        }
+        return result;
+    }
+
+    private ArrayList<WeatherInfo.HourlyForecast> parseHourlyForecasts25(JSONArray list, boolean metric) {
+        ArrayList<WeatherInfo.HourlyForecast> result = new ArrayList<>();
+        int count = Math.min(list.length(), 12);
+        for (int i = 0; i < count; i++) {
+            try {
+                JSONObject entry = list.getJSONObject(i);
+                JSONObject main = entry.getJSONObject("main");
+                JSONObject wObj = entry.getJSONArray("weather").getJSONObject(0);
+                JSONObject wind = entry.optJSONObject("wind");
+                float hWindSpeed = wind != null ? (float) wind.optDouble("speed", 0.0) : 0f;
+                if (metric) {
+                    hWindSpeed *= 3.6f;
+                }
+                result.add(new WeatherInfo.HourlyForecast(
+                        sanitizeTemperature(main.getDouble("temp"), metric),
+                        mapConditionIconToCode(wObj.getString("icon"), wObj.getInt("id")),
+                        wObj.optString("description", wObj.getString("main")),
+                        entry.getLong("dt") * 1000L,
+                        (float) main.optDouble("humidity", 0.0),
+                        hWindSpeed,
+                        metric));
+            } catch (JSONException ignored) {
+            }
+        }
+        return result;
     }
 
     private ArrayList<DayForecast> parseForecasts(JSONArray forecasts, boolean metric) throws JSONException {
@@ -256,6 +434,7 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
         LANGUAGE_CODE_MAPPING.put("se-", "se");
         LANGUAGE_CODE_MAPPING.put("tr-", "tr");
         LANGUAGE_CODE_MAPPING.put("uk-", "ua");
+        LANGUAGE_CODE_MAPPING.put("vi-", "vi");
         LANGUAGE_CODE_MAPPING.put("zh-CN", "zh_cn");
         LANGUAGE_CODE_MAPPING.put("zh-TW", "zh_tw");
     }
