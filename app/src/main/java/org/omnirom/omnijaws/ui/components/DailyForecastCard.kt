@@ -282,8 +282,9 @@ private fun ThermalRangeBar(
             cornerRadius = corner,
         )
 
-        val barStart = (size.width * startFraction).coerceIn(0f, size.width)
-        val barEnd = (size.width * endFraction).coerceIn(barStart + size.height, size.width)
+        val minBarWidth = size.height.coerceAtMost(size.width)
+        val barStart = (size.width * startFraction).coerceIn(0f, (size.width - minBarWidth).coerceAtLeast(0f))
+        val barEnd = (size.width * endFraction).coerceIn(barStart + minBarWidth, size.width)
 
         clipRect(left = barStart, top = 0f, right = barEnd, bottom = size.height) {
             drawRoundRect(
