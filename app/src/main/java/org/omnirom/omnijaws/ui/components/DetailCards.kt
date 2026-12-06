@@ -421,7 +421,7 @@ private fun PressureCard(pressure: Float, modifier: Modifier) {
 
 @Composable
 private fun VisibilityCard(visibility: Float, modifier: Modifier) {
-    val km = visibility / 1000f
+    val km = visibility
     val desc = when {
         km >= 10f -> stringResource(R.string.weather_visibility_clear)
         km >= 5f -> stringResource(R.string.weather_visibility_good)
