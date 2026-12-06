@@ -16,7 +16,10 @@
 
 package org.omnirom.omnijaws;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -249,11 +252,17 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
         Map<String, Integer> dayCondId = new HashMap<>();
         Map<String, String> dayCondText = new HashMap<>();
 
+        SimpleDateFormat localDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        Calendar cal = Calendar.getInstance();
+
         for (int i = 0; i < list.length(); i++) {
             JSONObject entry = list.getJSONObject(i);
-            String dtTxt = entry.optString("dt_txt", "");
-            if (dtTxt.length() < 10) continue;
-            String dateKey = dtTxt.substring(0, 10);
+            long dtMs = entry.optLong("dt", 0L) * 1000L;
+            if (dtMs <= 0L) continue;
+            Date entryDate = new Date(dtMs);
+            String dateKey = localDateFmt.format(entryDate);
+            cal.setTime(entryDate);
+            int localHour = cal.get(Calendar.HOUR_OF_DAY);
             JSONObject main = entry.getJSONObject("main");
             double tMin = sanitizeTemperature(main.getDouble("temp_min"), metric);
             double tMax = sanitizeTemperature(main.getDouble("temp_max"), metric);
@@ -268,7 +277,7 @@ public class OpenWeatherMapProvider extends AbstractWeatherProvider {
             } else {
                 mm[0] = Math.min(mm[0], tMin);
                 mm[1] = Math.max(mm[1], tMax);
-                if (dtTxt.contains("12:00:00")) {
+                if (localHour >= 12 && localHour < 15) {
                     dayIcon.put(dateKey, wObj.getString("icon"));
                     dayCondId.put(dateKey, wObj.getInt("id"));
                     dayCondText.put(dateKey, wObj.optString("description", wObj.getString("main")));
